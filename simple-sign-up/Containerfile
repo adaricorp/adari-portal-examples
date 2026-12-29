@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2022-2026 AdariCo, LLC
+# SPDX-License-Identifier: MIT
+# The page needs nothing but Node.js: there are no packages to fetch. A page that
+# has some installs them here, in a stage of its own if they are large.
+# The major version alone, so that building again brings its security fixes.
+FROM docker.io/library/node:24-alpine
+WORKDIR /page
+COPY src ./
+USER node
+# Run the program itself, never through a shell or npm: those do not pass on the
+# request to stop.
+CMD ["node", "server.mjs"]

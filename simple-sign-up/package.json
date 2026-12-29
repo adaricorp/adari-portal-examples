@@ -1,0 +1,15 @@
+{
+	"name": "simple-sign-up",
+	"version": "0.0.0",
+	"private": true,
+	"description": "A small sign-in page for an adari captive portal, with no packages to install",
+	"type": "module",
+	"engines": {
+		"node": ">=22.12"
+	},
+	"scripts": {
+		"start": "node src/server.mjs",
+		"test": "node --test test/*.test.mjs",
+		"try": "node test/try.mjs"
+	}
+}

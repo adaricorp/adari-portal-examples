@@ -1,0 +1,190 @@
+{
+	"about": "What this page sends to adari, what it reads from the answers, and every reason adari can give for saying no: those the page has words for ('refusals') and those only whoever runs it can mend ('not_for_people'). The stand-in (adari.mjs) refuses any other field and answers with no other. A test in adari's own repository holds this file to adari's real API.",
+	"calls": {
+		"sign-up": {
+			"method": "post",
+			"path": "/v1/captive-portals/{portal}/sign-ins",
+			"sends": [
+				"token",
+				"username",
+				"account.full_name",
+				"account.email",
+				"account.policy",
+				"account.psk.generate",
+				"client_address"
+			],
+			"reads": ["id", "next_step", "psk", "release.disconnect_at"],
+			"refusals": {
+				"403": ["sign_up_closed", "account_disabled", "licence_limit", "devices_online_limit"],
+				"409": [
+					"not_walled",
+					"token_mismatch",
+					"token_reused",
+					"username_taken",
+					"release_in_flight",
+					"device_registered_elsewhere",
+					"device_disabled"
+				],
+				"410": ["token_expired"],
+				"429": ["rate_limited", "codes_waiting", "sign_ups_busy"],
+				"422": ["account_refused"]
+			},
+			"not_for_people": [
+				"validation",
+				"not_authenticated",
+				"wrong_scope",
+				"caller_not_allowed",
+				"unknown_portal",
+				"token_required",
+				"signed_in_with_token",
+				"unknown_user",
+				"policy_not_granted",
+				"psk_refused",
+				"chosen_psk_not_available",
+				"unavailable",
+				"no_mail_server",
+				"mail_not_sending"
+			]
+		},
+		"ask-for-code": {
+			"method": "post",
+			"path": "/v1/captive-portals/{portal}/sign-in-codes",
+			"sends": ["token", "email", "client_address"],
+			"reads": [],
+			"refusals": {
+				"403": ["sign_in_closed"],
+				"409": ["not_walled", "token_mismatch", "release_in_flight"],
+				"410": ["token_expired"],
+				"429": ["rate_limited", "codes_waiting", "sign_ups_busy"]
+			},
+			"not_for_people": [
+				"validation",
+				"not_authenticated",
+				"wrong_scope",
+				"caller_not_allowed",
+				"unknown_portal",
+				"unavailable",
+				"no_mail_server",
+				"mail_not_sending"
+			]
+		},
+		"code": {
+			"method": "post",
+			"path": "/v1/captive-portals/{portal}/code-confirmations",
+			"sends": ["token", "one_time_code", "client_address"],
+			"reads": ["id", "next_step", "psk", "release.disconnect_at"],
+			"refusals": {
+				"403": ["code_refused", "account_disabled", "licence_limit", "devices_online_limit"],
+				"409": [
+					"not_walled",
+					"token_mismatch",
+					"token_reused",
+					"username_taken",
+					"release_in_flight",
+					"device_registered_elsewhere",
+					"device_disabled"
+				],
+				"410": ["token_expired"],
+				"429": ["rate_limited"]
+			},
+			"not_for_people": [
+				"validation",
+				"not_authenticated",
+				"wrong_scope",
+				"caller_not_allowed",
+				"unknown_portal",
+				"policy_not_granted",
+				"account_refused",
+				"psk_refused",
+				"unavailable"
+			]
+		},
+		"provider-sign-in": {
+			"method": "post",
+			"path": "/v1/captive-portals/{portal}/provider-sign-ins",
+			"sends": ["token", "provider"],
+			"reads": ["address"],
+			"refusals": {
+				"409": ["not_walled", "token_mismatch"],
+				"410": ["token_expired"],
+				"429": ["rate_limited", "sign_ups_busy"],
+				"503": ["provider_unavailable"]
+			},
+			"not_for_people": [
+				"validation",
+				"not_authenticated",
+				"wrong_scope",
+				"caller_not_allowed",
+				"unknown_portal",
+				"unavailable"
+			]
+		},
+		"provider-return": {
+			"method": "post",
+			"path": "/v1/captive-portals/{portal}/provider-returns",
+			"sends": ["token", "state", "code", "client_address"],
+			"reads": ["id", "next_step", "psk", "release.disconnect_at"],
+			"refusals": {
+				"403": [
+					"email_not_taken",
+					"email_not_verified",
+					"no_email",
+					"sign_up_closed",
+					"sign_in_closed",
+					"licence_limit",
+					"devices_online_limit"
+				],
+				"409": [
+					"not_walled",
+					"token_mismatch",
+					"token_reused",
+					"return_refused",
+					"username_taken",
+					"release_in_flight",
+					"device_registered_elsewhere",
+					"device_disabled"
+				],
+				"410": ["token_expired"],
+				"422": ["account_refused"],
+				"429": ["rate_limited", "codes_waiting", "sign_ups_busy"],
+				"503": ["provider_unavailable"]
+			},
+			"not_for_people": [
+				"validation",
+				"not_authenticated",
+				"wrong_scope",
+				"caller_not_allowed",
+				"unknown_portal",
+				"policy_not_granted",
+				"psk_refused",
+				"unavailable",
+				"no_mail_server",
+				"mail_not_sending"
+			]
+		},
+		"progress": {
+			"method": "get",
+			"path": "/v1/captive-portals/{portal}/sign-ins/{id}/progress",
+			"sends": [],
+			"reads": ["state", "next_step", "due_at"],
+			"refusals": {
+				"404": ["unknown_sign_in"]
+			},
+			"not_for_people": [
+				"validation",
+				"not_authenticated",
+				"wrong_scope",
+				"unknown_portal",
+				"unavailable"
+			]
+		}
+	},
+	"next_steps": [
+		"join_other_network",
+		"wait_for_reconnect",
+		"wait_for_release",
+		"stay_on_network",
+		"reconnect_manually"
+	],
+	"states": ["release_pending", "release_sending", "release_watching", "released"]
+}
